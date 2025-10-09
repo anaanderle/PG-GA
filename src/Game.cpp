@@ -1,41 +1,3 @@
-/*
- * Hello Triangle - Código adaptado de:
- *   - https://learnopengl.com/#!Getting-started/Hello-Triangle
- *   - https://antongerdelan.net/opengl/glcontext2.html
- *
- * Adaptado por: Rossana Baptista Queiroz
- *
- * Disciplinas:
- *   - Processamento Gráfico (Ciência da Computação - Híbrido)
- *   - Processamento Gráfico: Fundamentos (Ciência da Computação - Presencial)
- *   - Fundamentos de Computação Gráfica (Jogos Digitais)
- *
- * Descrição:
- *   Este código é o "Olá Mundo" da Computação Gráfica, utilizando OpenGL					tom					tomatoActive[i] = true;
-			}
-
-			// Update window title
-			char title[256];
-			sprintf(title, "Tomates Pegos: %d | Perdidos: %d/%d", tomatoCount, missedTomatoes, MAX_MISSED);
-			glfwSetWindowTitle(window, title);
-		}Active[i] = true;
-			}
-
-			char title[256];
-			sprintf(title, "Tomates Pegos: %d | Perdidos: %d/%d", tomatoCount, missedTomatoes, MAX_MISSED);
-			glfwSetWindowTitle(window, title);
-		}derna.
- *   No pipeline programável, o desenvolvedor pode implementar as etapas de
- *   Processamento de Geometria e Processamento de Pixel utilizando shaders.
- *   Um programa de shader precisa ter, obrigatoriamente, um Vertex Shader e um Fragment Shader,
- *   enquanto outros shaders, como o de geometria, são opcionais.
- *
- * Histórico:
- *   - Versão inicial: 07/04/2017
- *   - Última atualização: 18/03/2025
- *
- */
-
 #include <iostream>
 #include <string>
 #include <assert.h>
@@ -43,6 +5,7 @@
 #include <ctime>
 #include <cmath>
 #include <cstdio>
+#include <algorithm>
 
 using namespace std;
 
@@ -129,6 +92,12 @@ int tomatoCount = 0;		// tomates coletados
 int missedTomatoes = 0;		// tomates que caíram no chão
 const int MAX_MISSED = 5;	// limite para game over
 bool gameOver = false;		// flag indicando fim de jogo
+
+// Controle de velocidade dos tomates (queda gradual)
+double tomatoBaseSpeed = 200.0;     // velocidade inicial (px/s)
+double tomatoAcceleration = 20.0;   // aceleração da queda (px/s^2)
+double tomatoMaxSpeed = 500.0;      // velocidade máxima (px/s)
+double currentTomatoSpeed = tomatoBaseSpeed;
 
 // Sprites e ponteiros globais necessários em callbacks
 Sprite *g_sheep = nullptr;		 // ponteiro para sprite do jogador
@@ -307,6 +276,9 @@ int main()
 		// Update tomato positions (falling) - only if game is not over
 		if (!gameOver)
 		{
+			// Aumenta gradualmente a velocidade de queda (aceleração constante)
+			currentTomatoSpeed = std::min(tomatoMaxSpeed, currentTomatoSpeed + tomatoAcceleration * elapsed_s);
+
 			vec3 sheepPos = spr.getPos();
 			float tomatoHalfWidth = 32.0; // half of 64.0
 			float tomatoHalfHeight = 32.0;
@@ -318,7 +290,7 @@ int main()
 				if (tomatoActive[i])
 				{
 					vec3 tomatoPos = tomatoes[i].getPos();
-					tomatoPos.y -= 200.0 * elapsed_s; // Fall speed: 200 pixels per second
+					tomatoPos.y -= currentTomatoSpeed * elapsed_s; // velocidade de queda crescente (px/s)
 					tomatoes[i].setPos(tomatoPos);
 
 					// Check collision with sheep
@@ -542,6 +514,7 @@ void mouse_button_callback(GLFWwindow *window, int button, int action, int mods)
 			gameOver = false;
 			tomatoCount = 0;
 			missedTomatoes = 0;
+			currentTomatoSpeed = tomatoBaseSpeed;
 
 			// Reposicionar os tomates
 			for (int i = 0; i < NUM_TOMATOES; i++)
